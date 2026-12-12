@@ -1,0 +1,26 @@
+name: Build Florinida FR
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC x64 compiler
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Build release binaries
+        shell: pwsh
+        run: .\build.ps1
+
+      - name: Upload compiled build
+        uses: actions/upload-artifact@v4
+        with:
+          name: florinida-fr-vodka-build
+          path: out/*
