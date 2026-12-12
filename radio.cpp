@@ -1083,8 +1083,17 @@ static void tick() {
         XINPUT_GAMEPAD_X,XINPUT_GAMEPAD_Y,XINPUT_GAMEPAD_DPAD_UP,XINPUT_GAMEPAD_DPAD_DOWN,
         XINPUT_GAMEPAD_DPAD_LEFT,XINPUT_GAMEPAD_DPAD_RIGHT,XINPUT_GAMEPAD_LEFT_SHOULDER,
         XINPUT_GAMEPAD_RIGHT_SHOULDER,XINPUT_GAMEPAD_LEFT_THUMB,XINPUT_GAMEPAD_RIGHT_THUMB};
-    LONG raw=page ? InterlockedCompareExchange(&page->buttons,0,0) : 0;
+       LONG raw=page ? InterlockedCompareExchange(&page->buttons,0,0) : 0;
     UINT pad=0;
+    if (!raw) {
+        for (DWORD i=0; i<4; ++i) {
+            XINPUT_STATE xi{};
+            if (XInputGetState(i, &xi) == ERROR_SUCCESS) {
+                pad = xi.Gamepad.wButtons;
+                break;
+            }
+        }
+    }
     for (size_t i=0;i<std::size(masks);++i) if (raw & (1L<<i)) pad|=masks[i];
     for(size_t i=0;i<Count;++i) {
         UINT k=keys[i];
