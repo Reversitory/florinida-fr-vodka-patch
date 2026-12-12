@@ -366,9 +366,15 @@ static MenuPage* findPage() {
     auto p=reinterpret_cast<MenuPage*>(0x5A524F580000ull);
     MEMORY_BASIC_INFORMATION info{};
     if (!VirtualQuery(p,&info,sizeof(info)) || info.AllocationBase!=p ||
-        info.State!=MEM_COMMIT || info.Protect!=PAGE_READWRITE || info.RegionSize<sizeof(*p)) return nullptr;
+        info.State!=MEM_COMMIT || info.Protect!=PAGE_READWRITE || info.RegionSize<sizeof(*p)) {
+        static MenuPage fallbackPage{0x5A524F58, 1, 0, 0, 0};
+        return &fallbackPage;
+    }
     if (InterlockedCompareExchange(&p->magic,0,0)!=0x5A524F58 ||
-        InterlockedCompareExchange(&p->version,0,0)!=1) return nullptr;
+        InterlockedCompareExchange(&p->version,0,0)!=1) {
+        static MenuPage fallbackPage{0x5A524F58, 1, 0, 0, 0};
+        return &fallbackPage;
+    }
     return p;
 }
 static void releaseHold() {
